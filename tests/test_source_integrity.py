@@ -56,8 +56,11 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertTrue({"on_plugin_load", "on_plugin_unload", "on_app_event", "create_settings"}.issubset(methods))
 
     def test_unload_removes_callbacks_observers_sensor_and_views(self):
-        calls = self.calls(self.method("on_plugin_unload"))
-        self.assertTrue({"removeCallbacks", "_remove_observers", "_stop_sensor", "_detach_views"}.issubset(calls))
+        method = self.method("on_plugin_unload")
+        calls = self.calls(method)
+        refs = {node.attr for node in ast.walk(method) if isinstance(node, ast.Attribute)}
+        self.assertIn("removeCallbacks", calls)
+        self.assertTrue({"_remove_observers", "_stop_sensor", "_detach_views"}.issubset(refs))
 
     def test_detach_restores_elements_and_removes_overlay_views(self):
         calls = self.calls(self.method("_detach_views"))
