@@ -1,4 +1,7 @@
-"""Static integrity checks for Codex Pet; Android runtime tests are separate."""
+"""Static and pure-Python regression tests for Codex Pet.
+
+These tests do not import Android/Telegram classes and are not device-runtime tests.
+"""
 import ast
 import unittest
 from pathlib import Path
@@ -12,6 +15,27 @@ class SourceIntegrityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.source = SOURCE.read_text(encoding="utf-8")
         cls.tree = ast.parse(cls.source, filename=str(SOURCE))
+        cls.plugin = next(
+            node for node in cls.tree.body
+            if isinstance(node, ast.ClassDef) and node.name == "CodexPetPlugin"
+        )
+
+    def method(self, name):
+        return next(
+            node for node in self.plugin.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name
+        )
+
+    @staticmethod
+    def calls(node):
+        result = set()
+        for child in ast.walk(node):
+            if isinstance(child, ast.Call):
+                if isinstance(child.func, ast.Attribute):
+                    result.add(child.func.attr)
+                elif isinstance(child.func, ast.Name):
+                    result.add(child.func.id)
+        return result
 
     def test_source_parses(self):
         self.assertIsInstance(self.tree, ast.Module)
@@ -28,24 +52,66 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertTrue(metadata.get("__version__"))
 
     def test_plugin_lifecycle_methods_exist(self):
-        plugin = next(
-            node for node in self.tree.body
-            if isinstance(node, ast.ClassDef) and node.name == "CodexPetPlugin"
-        )
-        methods = {node.name for node in plugin.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        methods = {node.name for node in self.plugin.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
         self.assertTrue({"on_plugin_load", "on_plugin_unload", "on_app_event", "create_settings"}.issubset(methods))
+
+    def test_unload_removes_callbacks_observers_sensor_and_views(self):
+        calls = self.calls(self.method("on_plugin_unload"))
+        self.assertTrue({"removeCallbacks", "_remove_observers", "_stop_sensor", "_detach_views"}.issubset(calls))
+
+    def test_detach_restores_elements_and_removes_overlay_views(self):
+        calls = self.calls(self.method("_detach_views"))
+        self.assertTrue({"_restore_all", "_remove_poops", "_remove_view"}.issubset(calls))
+        self.assertIn("self._pet = None", ast.unparse(self.method("_detach_views")))
 
     def test_both_mascot_variants_are_present(self):
         self.assertIn('"Codex Cat"', self.source)
         self.assertIn('"Codex Ghost"', self.source)
         self.assertIn("_rebuild_sprites", self.source)
 
-    def test_bounds_cache_is_invalidated_on_rebuild_and_view_creation(self):
+    def test_bounds_cache_checks_dimensions_and_is_invalidated(self):
         self.assertGreaterEqual(self.source.count("self._bounds_cache = None"), 3)
         self.assertIn("cached_width, cached_height = self._bounds_cache[4:6]", self.source)
 
     def test_recycler_view_exclusion_propagates_to_nested_children(self):
         self.assertIn("is_list = in_list or isinstance(view, RecyclerView)", self.source)
+
+    def test_eating_failure_rolls_back_hidden_interface_element(self):
+        calls = self.calls(self.method("_try_eat"))
+        self.assertTrue({"_remove_flying", "_restore_item"}.issubset(calls))
+        method_source = ast.unparse(self.method("_try_eat"))
+        self.assertIn("self._eaten.remove(item)", method_source)
+
+    def test_spitting_failure_removes_temporary_copy(self):
+        calls = self.calls(self.method("_spit_one"))
+        self.assertIn("_remove_flying", calls)
+        self.assertIn("copy = None", ast.unparse(self.method("_spit_one")))
+
+    def test_pure_color_and_clamp_helpers(self):
+        names = {"as_java_color", "mix_color", "clamp"}
+        nodes = [
+            node for node in self.tree.body
+            if isinstance(node, ast.FunctionDef) and node.name in names
+        ]
+        self.assertEqual({node.name for node in nodes}, names)
+        helpers = {}
+        helper_module = ast.Module(body=nodes, type_ignores=[])
+        exec(compile(helper_module, str(SOURCE), "exec"), helpers)
+
+        clamp = helpers["clamp"]
+        self.assertEqual(clamp(5, 0, 10), 5)
+        self.assertEqual(clamp(-1, 0, 10), 0)
+        self.assertEqual(clamp(11, 0, 10), 10)
+        self.assertEqual(clamp(5, 8, 3), 8)
+
+        color = helpers["as_java_color"]
+        self.assertEqual(color(0xFFFFFFFF), -1)
+        self.assertEqual(color(0x7FFFFFFF), 0x7FFFFFFF)
+        self.assertEqual(color(-1), -1)
+
+        mix = helpers["mix_color"]
+        self.assertEqual(mix(0xFF000000, 0xFFFFFFFF, 0.5), 0xFF7F7F7F)
+        self.assertEqual(mix(0xFF123456, 0xFF123456, 0.7), 0xFF123456)
 
 
 if __name__ == "__main__":
