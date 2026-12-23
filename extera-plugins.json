@@ -10,7 +10,7 @@
       "name": "Codex Pet",
       "description": "Пиксельный питомец Codex: кот или призрак, реакции, анимации и настройки.",
       "author": "@Kevin_Tinkoffm",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "icon": "msg_code",
       "app_version": ">=12.5.1",
       "sdk_version": ">=1.4.4.3",
@@ -19,8 +19,8 @@
         "fun"
       ],
       "file": "plugins/codex_pet/codex_pet.plugin",
-      "sha256": "44d6babae7f01f485c9463aafd277f216c9093e5f57c86ba2d4f672aacf91f7e",
-      "size": 100151,
+      "sha256": "da57146c614e90b5303a8c30bf7cf98a002accbf2c5b7f5023993260366d5dad",
+      "size": 98841,
       "updated_at": "2026-12-24T00:00:00Z"
     }
   ]
