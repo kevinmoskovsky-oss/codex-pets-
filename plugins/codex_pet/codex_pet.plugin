@@ -43,7 +43,7 @@ __description__ = (
     "стоит на пузырях сообщений и поле ввода, а если подбросить к статус-бару — повиснет на руках."
 )
 __author__ = "@Kevin_Tinkoffm"
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 __icon__ = "msg_code"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -55,7 +55,7 @@ SIZE_ITEMS = ["Маленький", "Средний", "Большой"]
 SIZE_DP = [2.0, 2.7, 3.5]
 
 PALETTES = [
-    ("Codex Violet", 0xFF9B78F2, 0xFF171326),
+    ("Codex Cloud", 0xFF7098F5, 0xFF101A46),
     ("Лавандовый", 0xFFB69AFF, 0xFF211735),
     ("Неоновый", 0xFF8A5CFF, 0xFF17102B),
     ("Ледяной", 0xFF8CCBFF, 0xFF101D2B),
@@ -778,15 +778,15 @@ class CodexPetPlugin(BasePlugin):
         paint = Paint()
         paint.setAntiAlias(False)
         mascot = int(self._cfg.get("mascot", 0))
-        outline = 0xFF171326
-        deep = 0xFF26345C if mascot == 0 else 0xFF173C36
-        visor = 0xFF18243F
+        outline = 0xFF101A46
+        deep = 0xFF18265F if mascot == 0 else 0xFF173C36
+        visor = 0xFF17245D
         white = 0xFFF4F7FF
-        accent = 0xFF73F0E0 if mascot == 0 else 0xFFFFD166
-        shade = 0xFF4269C8 if mascot == 0 else 0xFF087C69
+        accent = 0xFF8FFCF4 if mascot == 0 else 0xFFFFD166
+        shade = 0xFF3159CF if mascot == 0 else 0xFF087C69
         mid = body_color
-        light = 0xFF8DBBFF if mascot == 0 else 0xFF65DCC0
-        shine = 0xFFD8E9FF if mascot == 0 else 0xFFB7FFE9
+        light = 0xFF91B7FF if mascot == 0 else 0xFF65DCC0
+        shine = 0xFFDCEBFF if mascot == 0 else 0xFFB7FFE9
 
         def px(x, y, color):
             if 0 <= x < GRID_W and 0 <= y < GRID_H:
