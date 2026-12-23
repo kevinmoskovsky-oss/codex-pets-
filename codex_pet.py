@@ -691,6 +691,8 @@ class CodexPetPlugin(BasePlugin):
 
         self._frame_key = None
         self._pos_ready = False
+        self._bounds_cache = None
+        self._bounds_time = 0.0
 
     def _detach_views(self):
         self._restore_all()
@@ -737,6 +739,9 @@ class CodexPetPlugin(BasePlugin):
         self._particle_bitmaps = {}
         self._frame_key = None
         self._update_metrics()
+        # The cached bounds include the previous sprite dimensions.
+        self._bounds_cache = None
+        self._bounds_time = 0.0
         if self._pet is None:
             return
         self._x += (old_w - self._w) / 2.0
@@ -1014,9 +1019,11 @@ class CodexPetPlugin(BasePlugin):
         return float(AndroidUtilities.dp(value))
 
     def _bounds(self, now):
-        if self._bounds_cache is not None and now - self._bounds_time < 0.4:
-            return self._bounds_cache
         decor = self._decor
+        if self._bounds_cache is not None and decor is not None and now - self._bounds_time < 0.4:
+            cached_width, cached_height = self._bounds_cache[4:6]
+            if int(cached_width) == int(decor.getWidth()) and int(cached_height) == int(decor.getHeight()):
+                return self._bounds_cache
         width = decor.getWidth()
         height = decor.getHeight()
         top_inset = AndroidUtilities.statusBarHeight
