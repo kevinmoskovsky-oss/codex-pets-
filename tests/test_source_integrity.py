@@ -92,9 +92,9 @@ class SourceIntegrityTests(unittest.TestCase):
 
     def test_redesigned_mascots_have_opaque_outline_and_distinct_accents(self):
         method = ast.unparse(self.method("_render_frame"))
-        self.assertIn("outline = 0xFF171326", method)
-        self.assertIn("accent = 0xFF55E6D0", method)
-        self.assertIn("0xFFFFD166", method)
+        self.assertIn("outline = 4279702310", method)
+        self.assertIn("accent = 4283819728", method)
+        self.assertIn("4294955366", method)
         self.assertIn("rect_cell(x, y, body_color)", method)
         self.assertIn("GRID_W = 22", self.source)
         self.assertIn("GRID_H = 20", self.source)
