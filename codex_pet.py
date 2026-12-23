@@ -2277,7 +2277,8 @@ class CodexPetPlugin(BasePlugin):
                 continue
             count = view.getChildCount() if isinstance(view, ViewGroup) else 0
             if count > 0:
-                is_list = isinstance(view, RecyclerView)
+                # Keep the exclusion active for every descendant of a RecyclerView.
+                is_list = in_list or isinstance(view, RecyclerView)
                 for i in range(count):
                     child = view.getChildAt(i)
                     if child is not None:
