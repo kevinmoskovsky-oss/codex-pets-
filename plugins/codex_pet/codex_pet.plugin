@@ -49,10 +49,10 @@ __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["appearance", "fun"]
 
-GRID_W = 18
-GRID_H = 13
+GRID_W = 22
+GRID_H = 20
 SIZE_ITEMS = ["Маленький", "Средний", "Большой"]
-SIZE_DP = [3.0, 4.0, 5.0]
+SIZE_DP = [3.5, 4.5, 5.5]
 
 PALETTES = [
     ("Codex Violet", 0xFF9B78F2, 0xFF171326),
@@ -772,113 +772,144 @@ class CodexPetPlugin(BasePlugin):
     def _render_frame(self, key):
         eyes, look, arms, legs, squash, blush, mouth = key
         _, body_color, eye_color = self._palette()
-        blush_color = mix_color(body_color, 0xFFFF4F79, 0.5)
         s = self._unit
         bmp = Bitmap.createBitmap(GRID_W * s, GRID_H * s, Bitmap.Config.ARGB_8888)
         canvas = Canvas(bmp)
         paint = Paint()
+        paint.setAntiAlias(False)
 
-        def px(x0, y0, x1, y1, color):
-            paint.setColor(jint(as_java_color(color)))
-            canvas.drawRect(float(x0 * s), float(y0 * s), float(x1 * s), float(y1 * s), paint)
-
-        left, right, top, bottom = 3, 15, 3, 10
-        if squash > 0:
-            left, right, top = 2, 16, 5
-        elif squash < 0:
-            left, right, top = 4, 14, 2
-        if legs == "tuck":
-            top += 1
-            bottom += 1
-
-        heights = {
-            "stand": (2, 2, 2, 2),
-            "walk1": (1, 2, 1, 2),
-            "walk2": (2, 1, 2, 1),
-            "dangle": (3, 3, 3, 3),
-            "tuck": (1, 1, 1, 1),
-        }.get(legs, (2, 2, 2, 2))
-        for col, h in zip((left + 1, left + 3, right - 4, right - 2), heights):
-            px(col, bottom, col + 1, bottom + h, body_color)
-
-        def arm(side, style):
-            if style == "up":
-                if side < 0:
-                    px(left - 2, top - 1, left - 1, top + 3, body_color)
-                    px(left - 1, top + 2, left, top + 3, body_color)
-                else:
-                    px(right + 1, top - 1, right + 2, top + 3, body_color)
-                    px(right, top + 2, right + 1, top + 3, body_color)
-            elif style == "tuck":
-                if side < 0:
-                    px(left - 1, top + 3, left, top + 5, body_color)
-                else:
-                    px(right, top + 3, right + 1, top + 5, body_color)
-            else:
-                if side < 0:
-                    px(left - 2, top + 3, left, top + 5, body_color)
-                else:
-                    px(right, top + 3, right + 2, top + 5, body_color)
-
-        left_arm = right_arm = arms
-        if arms == "wave1":
-            left_arm, right_arm = "up", "normal"
-        elif arms == "wave2":
-            left_arm, right_arm = "normal", "up"
-        arm(-1, left_arm)
-        arm(1, right_arm)
-
+        # Codex uses a solid, outlined pixel-art body. Only the canvas around
+        # the mascot is transparent; the character itself is fully opaque.
+        outline = 0xFF171326
+        shadow = 0xFF38245C
+        highlight = 0xFFE8D9FF
+        accent = 0xFF55E6D0 if int(self._cfg.get("mascot", 0)) == 0 else 0xFFFFD166
         mascot = int(self._cfg.get("mascot", 0))
-        if mascot == 0:  # Codex Cat: ears, cheek fluff and a curled tail
-            px(left + 1, top - 2, left + 3, top, body_color)
-            px(right - 3, top - 2, right - 1, top, body_color)
-            px(left, top - 1, left + 1, top + 1, body_color)
-            px(right - 1, top - 1, right, top + 1, body_color)
-            px(1, bottom - 2, 3, bottom, body_color)
-            px(0, bottom - 3, 2, bottom - 2, body_color)
-            px(1, bottom - 4, 2, bottom - 3, body_color)
-        else:  # Codex Ghost: rounded hood and a floating, scalloped hem
-            px(left + 1, top - 1, right - 1, top + 1, body_color)
-            px(left + 2, top - 2, right - 2, top, body_color)
-            px(left + 1, bottom - 1, left + 3, bottom + 1, body_color)
-            px(left + 5, bottom - 1, left + 7, bottom + 1, body_color)
-            px(right - 7, bottom - 1, right - 5, bottom + 1, body_color)
-            px(right - 3, bottom - 1, right - 1, bottom + 1, body_color)
 
-        ey = top + 2
-        for side, cx in ((-1, left + 3 + look), (1, right - 4 + look)):
-            if eyes == "blink":
-                px(cx, ey + 1, cx + 1, ey + 2, eye_color)
+        cat = (
+            "....XX........XX....",
+            "...XXXX......XXXX...",
+            "..XXXXXX....XXXXXX..",
+            ".XXXXXXXXXXXXXXXXXX.",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXX..XXXXXXXXXX..XXX",
+            "XXX..XXXXXXXXXX..XXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            ".XXXXXXXXXXXXXXXXXX.",
+            "..XXXXXXXXXXXXXXXX..",
+            "...XX..XXXXXX..XX...",
+            "...XX..XXXXXX..XX...",
+            "....XX........XX....",
+        )
+        ghost = (
+            "......XXXXXXXX......",
+            "....XXXXXXXXXXXX....",
+            "...XXXXXXXXXXXXXX...",
+            "..XXXXXXXXXXXXXXXX..",
+            ".XXXXXXXXXXXXXXXXXX.",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            "XXXXXXXXXXXXXXXXXXXX",
+            ".XXXXXXXXXXXXXXXXXX.",
+            "..XXX..XXXXXXXX..XXX",
+            "...XX...XXXXXX...XX.",
+            "....X....XXXX....X.."
+        )
+        rows = cat if mascot == 0 else ghost
+        # Fit the 20x16 silhouette into the 22x18 sprite canvas.
+        ox, oy = 1, 1
+        occupied = set()
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch == "X":
+                    occupied.add((x + ox, y + oy))
+
+        def rect_cell(x, y, color):
+            paint.setColor(jint(as_java_color(color)))
+            canvas.drawRect(float(x * s), float(y * s), float((x + 1) * s), float((y + 1) * s), paint)
+
+        # Draw a dark, one-pixel contour first, then an opaque colored body.
+        contour = set()
+        for x, y in occupied:
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    q = (x + dx, y + dy)
+                    if q not in occupied:
+                        contour.add(q)
+        for x, y in contour:
+            if 0 <= x < GRID_W and 0 <= y < GRID_H:
+                rect_cell(x, y, outline)
+        for x, y in occupied:
+            rect_cell(x, y, body_color)
+
+        # Side plates and a top crest make the silhouette distinctly Codex,
+        # rather than a plain animal/ghost blob.
+        for x, y in ((4, 8), (5, 8), (16, 8), (17, 8)):
+            rect_cell(x, y, accent)
+        for x, y in ((9, 3), (10, 3), (11, 3), (10, 2)):
+            rect_cell(x, y, highlight if mascot == 0 else accent)
+
+        # Face is a dark visor with expressive, bright pixel eyes.
+        visor = 0xFF241B36
+        for y in range(7, 11):
+            for x in range(5, 17):
+                rect_cell(x, y, visor)
+        eye_y = 8
+        eye_positions = (8 + look, 13 + look)
+        for i, cx in enumerate(eye_positions):
+            if eyes == "blink" or eyes == "sleep":
+                rect_cell(cx - 1, eye_y + 1, accent)
+                rect_cell(cx, eye_y + 1, accent)
             elif eyes == "happy":
-                px(cx - 1, ey + 1, cx, ey + 2, eye_color)
-                px(cx, ey, cx + 1, ey + 1, eye_color)
-                px(cx + 1, ey + 1, cx + 2, ey + 2, eye_color)
+                rect_cell(cx - 1, eye_y, accent)
+                rect_cell(cx, eye_y + 1, accent)
+                rect_cell(cx + 1, eye_y, accent)
             elif eyes == "surprised":
-                px(cx, ey - 1, cx + 1, ey + 2, eye_color)
+                for dy in range(3):
+                    rect_cell(cx, eye_y - 1 + dy, highlight)
             elif eyes == "dizzy":
                 for dx, dy in ((-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)):
-                    px(cx + dx, ey + dy, cx + dx + 1, ey + dy + 1, eye_color)
-            elif eyes == "sleep":
-                px(cx - 1, ey + 1, cx + 2, ey + 2, eye_color)
+                    rect_cell(cx + dx, eye_y + dy, accent)
             elif eyes == "angry":
-                px(cx, ey, cx + 1, ey + 2, eye_color)
-                brow = cx - 1 if side < 0 else cx + 1
-                px(brow, ey - 1, brow + 1, ey, eye_color)
+                rect_cell(cx, eye_y - 1, accent)
+                rect_cell(cx, eye_y, accent)
+                rect_cell(cx, eye_y + 1, accent)
             else:
-                px(cx, ey, cx + 1, ey + 2, eye_color)
-            if blush:
-                if side < 0:
-                    px(cx - 2, ey + 2, cx, ey + 3, blush_color)
-                else:
-                    px(cx + 1, ey + 2, cx + 3, ey + 3, blush_color)
+                rect_cell(cx, eye_y - 1, accent)
+                rect_cell(cx, eye_y, accent)
+                rect_cell(cx, eye_y + 1, accent)
 
         if mouth:
-            mx = (left + right) // 2
-            my = ey + 2
+            mx, my = 11, 11
+            rect_cell(mx, my, highlight)
             if mouth == "open":
-                px(mx - 1, my, mx + 1, max(my + 1, min(my + 2, bottom)), eye_color)
-            else:
-                px(mx - 1, my, mx + 1, my + 1, eye_color)
+                rect_cell(mx, my + 1, accent)
+        if blush:
+            rect_cell(4, 11, 0xFFFF8FA3)
+            rect_cell(17, 11, 0xFFFF8FA3)
+
+        # Small shoulder/foot pixels animate independently without breaking
+        # the main opaque silhouette.
+        if arms in ("up", "wave1", "wave2"):
+            side = 3 if arms in ("up", "wave1") else 18
+            rect_cell(side, 6, accent)
+            rect_cell(side, 7, accent)
+        if legs == "walk1":
+            rect_cell(7, 17, outline)
+            rect_cell(14, 16, outline)
+        elif legs == "walk2":
+            rect_cell(7, 16, outline)
+            rect_cell(14, 17, outline)
+        elif legs == "dangle":
+            rect_cell(7, 18, outline)
+            rect_cell(14, 18, outline)
         return bmp
 
     def _particle_bitmap(self, kind):
