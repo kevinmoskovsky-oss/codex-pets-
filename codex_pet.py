@@ -812,10 +812,10 @@ class CodexPetPlugin(BasePlugin):
         for y,(l,r) in {16:(14,21),17:(12,23),18:(11,24),19:(11,24),20:(12,23),21:(13,22)}.items():
             for x in range(l,r+1): body.add((x,y))
         # Arms and feet are attached to the silhouette.
-        for y,(l,r) in {17:(8,10),18:(7,10),19:(7,10),20:(8,10),
-                        17:(25,27),18:(25,28),19:(25,28),20:(25,27),
-                        22:(13,16),23:(13,16),24:(14,16),
-                        22:(20,23),23:(20,23),24:(21,23)}.items():
+        for y,l,r in ((17,8,10),(18,7,10),(19,7,10),(20,8,10),
+                       (17,25,27),(18,25,28),(19,25,28),(20,25,27),
+                       (22,13,16),(23,13,16),(24,14,16),
+                       (22,20,23),(23,20,23),(24,21,23)):
             for x in range(l,r+1): body.add((x,y))
         # Add a one-pixel dark outline around every opaque pixel.
         edge=set()
