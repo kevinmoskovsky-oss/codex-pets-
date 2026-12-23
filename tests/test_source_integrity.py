@@ -44,6 +44,9 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertGreaterEqual(self.source.count("self._bounds_cache = None"), 3)
         self.assertIn("cached_width, cached_height = self._bounds_cache[4:6]", self.source)
 
+    def test_recycler_view_exclusion_propagates_to_nested_children(self):
+        self.assertIn("is_list = in_list or isinstance(view, RecyclerView)", self.source)
+
 
 if __name__ == "__main__":
     unittest.main()
