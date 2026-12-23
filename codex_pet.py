@@ -818,9 +818,9 @@ class CodexPetPlugin(BasePlugin):
             "XXXXXXXXXXXXXXXXXXXX",
             "XXXXXXXXXXXXXXXXXXXX",
             ".XXXXXXXXXXXXXXXXXX.",
-            "..XXX..XXXXXXXX..XXX.",
-            "...XX...XXXXXX...XX..",
-            "....X....XXXX....X...",
+            "..XXX..XXXXXXXX..XXX",
+            "...XX...XXXXXX...XX.",
+            "....X....XXXX....X.."
         )
         rows = cat if mascot == 0 else ghost
         # Fit the 20x16 silhouette into the 22x18 sprite canvas.
