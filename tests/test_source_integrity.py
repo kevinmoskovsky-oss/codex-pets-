@@ -90,6 +90,15 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertIn("_remove_flying", calls)
         self.assertIn("copy = None", ast.unparse(self.method("_spit_one")))
 
+    def test_redesigned_mascots_have_opaque_outline_and_distinct_accents(self):
+        method = ast.unparse(self.method("_render_frame"))
+        self.assertIn("outline = 0xFF171326", method)
+        self.assertIn("accent = 0xFF55E6D0", method)
+        self.assertIn("0xFFFFD166", method)
+        self.assertIn("rect_cell(x, y, body_color)", method)
+        self.assertIn("GRID_W = 22", self.source)
+        self.assertIn("GRID_H = 20", self.source)
+
     def test_pure_color_and_clamp_helpers(self):
         names = {"as_java_color", "mix_color", "clamp"}
         nodes = [
