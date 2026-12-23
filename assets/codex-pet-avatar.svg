@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3476f4"/><stop offset="1" stop-color="#00b99e"/></linearGradient>
+ <linearGradient id="hood" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#a8c7ff"/><stop offset=".48" stop-color="#6599f5"/><stop offset="1" stop-color="#3159cf"/></linearGradient>
+ <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7eabff"/><stop offset="1" stop-color="#416bdc"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="512" height="512" rx="90" fill="url(#bg)"/>
+<ellipse cx="256" cy="443" rx="116" ry="17" fill="#13244c" opacity=".38" filter="url(#shadow)"/>
+<!-- legs -->
+<g stroke="#111b49" stroke-width="8" stroke-linejoin="round">
+ <path d="M192 376 Q185 407 192 439 Q196 453 222 453 L239 450 Q249 446 250 430 L252 385Z" fill="url(#body)"/>
+ <path d="M260 385 L262 430 Q263 447 278 451 L304 453 Q328 451 327 434 L319 376Z" fill="url(#body)"/>
+ <!-- arms -->
+ <path d="M166 267 Q143 277 132 312 L119 376 Q115 397 135 406 Q159 414 171 391 L199 321Z" fill="url(#body)"/>
+ <path d="M346 267 Q369 277 380 312 L393 376 Q397 397 377 406 Q353 414 341 391 L313 321Z" fill="url(#body)"/>
+ <!-- torso -->
+ <path d="M177 268 Q193 247 224 247 L288 247 Q319 247 335 268 L346 355 Q346 390 315 397 L197 397 Q166 390 166 355Z" fill="url(#body)"/>
+ <!-- head cloud -->
+ <path d="M126 265 Q88 253 83 213 Q75 165 111 139 Q120 91 166 83 Q184 41 231 48 Q264 23 293 55 Q337 42 356 88 Q398 93 407 139 Q441 165 429 212 Q428 253 390 267 Q375 316 326 326 L184 326 Q138 315 126 265Z" fill="url(#hood)"/>
+</g>
+<!-- soft highlight patches -->
+<g fill="#c6dcff" opacity=".34"><path d="M115 169 Q126 110 175 103 Q153 138 156 180 Q129 204 115 169Z"/><path d="M204 58 Q254 34 286 74 Q257 65 240 88 Q215 83 204 58Z"/><path d="M344 108 Q382 115 391 157 Q367 144 351 158Z"/></g>
+<!-- visor bezel -->
+<rect x="151" y="139" width="210" height="150" rx="33" fill="#a9c8ff" stroke="#111943" stroke-width="7"/>
+<rect x="162" y="150" width="188" height="128" rx="26" fill="#17265f" stroke="#273b86" stroke-width="5"/>
+<!-- terminal face -->
+<path d="M210 190 L238 218 L210 246 M275 238 H309" fill="none" stroke="#9efff2" stroke-width="13" stroke-linecap="square" stroke-linejoin="miter"/>
+<!-- chest display -->
+<path d="M226 312 L244 330 L226 348 M263 341 H284" fill="none" stroke="#e8f4ff" stroke-width="9" stroke-linecap="square"/>
+<path d="M184 276 Q256 294 328 276" fill="none" stroke="#a9c8ff" stroke-width="5" opacity=".4"/>
+</svg>
