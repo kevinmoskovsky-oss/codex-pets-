@@ -43,8 +43,11 @@ __description__ = (
     "стоит на пузырях сообщений и поле ввода, а если подбросить к статус-бару — повиснет на руках."
 )
 __author__ = "@itskotovski"
-__version__ = "1.5"
+__version__ = "1.5.1"
 __icon__ = "msg_code"
+__app_version__ = ">=12.5.1"
+__sdk_version__ = ">=1.4.4.3"
+__category__ = ["appearance", "fun"]
 
 GRID_W = 18
 GRID_H = 13
