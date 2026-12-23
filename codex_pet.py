@@ -2335,6 +2335,8 @@ class CodexPetPlugin(BasePlugin):
         self._remove_view(view)
 
     def _try_eat(self, now, top):
+        item = None
+        copy = None
         try:
             target = self._pick_target(top)
             if target is None:
@@ -2365,6 +2367,15 @@ class CodexPetPlugin(BasePlugin):
             anim.start()
             return True
         except Exception as e:
+            # Eating is transactional: never leave a Telegram view hidden on failure.
+            if copy is not None:
+                self._remove_flying(copy)
+            if item is not None:
+                try:
+                    self._eaten.remove(item)
+                except ValueError:
+                    pass
+                self._restore_item(item)
             log(f"[{__id__}] eat error: {e}")
             return False
 
@@ -2530,6 +2541,7 @@ class CodexPetPlugin(BasePlugin):
     def _spit_one(self, item, mx, my, delay):
         view = item["view"]
         w, h = item["w"], item["h"]
+        copy = None
         try:
             if self._decor is None or not view.isAttachedToWindow():
                 self._restore_item(item)
@@ -2571,6 +2583,8 @@ class CodexPetPlugin(BasePlugin):
             anim.withEndAction(R(_done))
             anim.start()
         except Exception as e:
+            if copy is not None:
+                self._remove_flying(copy)
             log(f"[{__id__}] spit error: {e}")
             try:
                 self._spitting.remove(item)
