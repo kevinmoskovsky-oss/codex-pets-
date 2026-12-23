@@ -2,14 +2,14 @@
   "schema": 1,
   "name": "Codex Pet",
   "description": "Pixel mascot for Telegram chats: Codex Cat and Codex Ghost.",
-  "author": "@itskotovski",
+  "author": "@Kevin_Tinkoffm",
   "homepage": "https://github.com/kevinmoskovsky-oss/codex-pets-",
   "plugins": [
     {
       "id": "codex_pet",
       "name": "Codex Pet",
       "description": "Пиксельный питомец Codex: кот или призрак, реакции, анимации и настройки.",
-      "author": "@itskotovski",
+      "author": "@Kevin_Tinkoffm",
       "version": "1.6.0",
       "icon": "msg_code",
       "app_version": ">=12.5.1",
@@ -19,8 +19,8 @@
         "fun"
       ],
       "file": "plugins/codex_pet/codex_pet.plugin",
-      "sha256": "88b33c3e5a125754b54e9d845e5053b8180c2260880a8e0a5c7ab4948e01d0da",
-      "size": 100148,
+      "sha256": "44d6babae7f01f485c9463aafd277f216c9093e5f57c86ba2d4f672aacf91f7e",
+      "size": 100151,
       "updated_at": "2026-12-24T00:00:00Z"
     }
   ]
