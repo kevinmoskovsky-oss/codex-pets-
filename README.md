@@ -21,7 +21,15 @@ Run from the repository root:
 python -m unittest discover -s tests -v
 ```
 
-These tests check syntax, core metadata, lifecycle methods, mascot options, and the bounds-cache invalidation regression. They are intentionally not presented as Android runtime tests.
+The 11 checks cover syntax, metadata, lifecycle cleanup, mascot options, bounds caching, RecyclerView exclusions, rollback after failed animations, and pure color/position helpers. They are intentionally not presented as Android runtime tests.
+
+## Device test installation
+
+For exteraGram, first enable the plugin engine in **exteraGram Preferences → Plugins**, then enable developer mode on the plugin information screen. Import `codex_pet.py` through the plugin UI and enable it. The filename matches the plugin ID (`codex_pet`).
+
+The current documented SDK baseline is Python 3.11, SDK 1.4.4.3, and exteraGram 12.5.1+. Test on the actual installed build; a successful static check does not guarantee Java/Android API compatibility. AyuGram is based on exteraGram, but this plugin still needs a separate real-device check there.
+
+For a first smoke test, only enable the pet and confirm it appears. Then test settings, movement, chat switching, background/foreground, and finally unload/reload. If anything crashes or the plugin disables itself, capture the plugin error/traceback and stop testing until it is reviewed.
 
 ## Runtime test checklist
 
