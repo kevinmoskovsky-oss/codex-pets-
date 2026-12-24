@@ -31,7 +31,7 @@ jobs:
               data = path.read_bytes()
               entry["sha256"] = hashlib.sha256(data).hexdigest()
               entry["size"] = len(data)
-          index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
       - name: Commit corrected index
         run: |
