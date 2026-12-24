@@ -43,7 +43,7 @@ __description__ = (
     "стоит на пузырях сообщений и поле ввода, а если подбросить к статус-бару — повиснет на руках."
 )
 __author__ = "@Kevin_Tinkoffm"
-__version__ = "1.10.1"
+__version__ = "1.10.2"
 __icon__ = "msg_code"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -869,6 +869,71 @@ class CodexPetPlugin(BasePlugin):
                 px(14,25,outline); px(22,26,outline)
             elif legs == "dangle":
                 px(14,27,shade); px(22,27,shade)
+            if blush:
+                px(11,14,0xFFFF91A8); px(24,14,0xFFFF91A8)
+            return bmp
+
+        # Crab mascot: a clearly separate wide shell, eye stalks, claws and six legs.
+        if mascot == 1:
+            shell = set()
+            rows = {
+                7:(12,23), 8:(9,26), 9:(7,28), 10:(6,29),
+                11:(5,30), 12:(5,30), 13:(6,29), 14:(7,28),
+                15:(9,26), 16:(12,23), 17:(14,21),
+            }
+            for yy,(ll,rr) in rows.items():
+                for xx in range(ll,rr+1): shell.add((xx,yy))
+            # Side claws and six separate legs.
+            for yy,ll,rr in ((10,3,6),(11,2,6),(12,2,5),(13,3,6),
+                             (10,29,32),(11,29,33),(12,30,33),(13,29,32),
+                             (18,9,11),(19,8,11),(20,9,11),
+                             (18,14,16),(19,14,16),(20,14,16),
+                             (18,21,23),(19,21,23),(20,21,23),
+                             (18,26,28),(19,26,29),(20,27,29)):
+                for xx in range(ll,rr+1): shell.add((xx,yy))
+            # Eye stalks.
+            for xx in (12,23):
+                for yy in (4,5,6): shell.add((xx,yy))
+            edge=set()
+            for xx,yy in shell:
+                for dx in (-1,0,1):
+                    for dy in (-1,0,1):
+                        if (xx+dx,yy+dy) not in shell: edge.add((xx+dx,yy+dy))
+            for xx,yy in edge: px(xx,yy,outline)
+            for xx,yy in shell: px(xx,yy,mid)
+            # Shell gradient and segmented armor.
+            for yy,(ll,rr) in rows.items():
+                for xx in range(ll,rr+1):
+                    if yy >= 14: px(xx,yy,shade)
+                    elif (xx+yy)%5 == 0: px(xx,yy,light)
+            for xx,yy in ((10,8),(11,7),(12,7),(13,8),(24,8),(25,9),
+                          (8,11),(9,10),(27,11),(28,12),(15,15),(20,15)):
+                px(xx,yy,shine)
+            # Face with two eye stalk tips and a friendly mouth.
+            rect(10,9,25,14,deep)
+            rect(11,10,24,13,visor)
+            for xx in (13,22):
+                if eyes in ("blink","sleep"):
+                    rect(xx,11,xx+1,11,accent)
+                elif eyes == "happy":
+                    px(xx,10,accent); px(xx+1,11,accent); px(xx+2,10,accent)
+                elif eyes == "surprised":
+                    rect(xx,10,xx+1,12,white)
+                else:
+                    rect(xx,10,xx+1,12,white); px(xx,11,accent)
+            rect(17,12,19,12,accent)
+            if mouth == "open": rect(17,12,19,13,accent)
+            # Claws open/close and legs alternate while walking.
+            if arms in ("up","wave1"):
+                rect(2,8,5,9,accent); rect(30,8,33,9,accent)
+            elif arms == "wave2":
+                px(2,9,accent); px(33,9,accent)
+            if legs == "walk1":
+                px(9,20,outline); px(27,19,outline)
+            elif legs == "walk2":
+                px(9,19,outline); px(27,20,outline)
+            elif legs == "dangle":
+                px(10,21,shade); px(27,21,shade)
             if blush:
                 px(11,14,0xFFFF91A8); px(24,14,0xFFFF91A8)
             return bmp
