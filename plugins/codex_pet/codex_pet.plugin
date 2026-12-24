@@ -2602,3 +2602,4 @@ class CodexPetPlugin(BasePlugin):
             except ValueError:
                 pass
             self._restore_item(item)
+# Rebuild catalog checksum metadata.
