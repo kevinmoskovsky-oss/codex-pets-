@@ -32,7 +32,7 @@ except Exception:
 __id__ = "codex_pet"
 __name__ = "Codex Pet"
 __description__ = (
-    "пиксельный питомец Codex, который живёт поверх интерфейса.\n\n"
+    "пиксельный питомец Codex: кот, призрак или робот, который живёт поверх интерфейса.\n\n"
     "**Тап** — ткнуть, **двойной тап** — прыжок, **удержание** — погладить "
     "(води пальцем туда-сюда), **перетаскивание** — перенести, **резкий бросок** — полёт.\n\n"
     "Иногда съедает кнопки и иконки — тапни его, и он всё выплюнет обратно. "
@@ -43,7 +43,7 @@ __description__ = (
     "стоит на пузырях сообщений и поле ввода, а если подбросить к статус-бару — повиснет на руках."
 )
 __author__ = "@Kevin_Tinkoffm"
-__version__ = "1.10.2"
+__version__ = "1.10.3"
 __icon__ = "msg_code"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -409,7 +409,7 @@ class CodexPetPlugin(BasePlugin):
                 key="mascot",
                 text="Маскот",
                 default=0,
-                items=["Облачко", "Краб", "Робот Codex"],
+                items=["Кот Codex", "Призрак Codex", "Робот Codex"],
                 icon="msg_code",
                 on_change=lambda v: self._on_cfg_change("mascot", v),
             ),
@@ -781,7 +781,7 @@ class CodexPetPlugin(BasePlugin):
         canvas = Canvas(bmp)
         paint = Paint()
         paint.setAntiAlias(False)
-        mascot = int(self._cfg.get("mascot", 0))
+        mascot = clamp(int(self._cfg.get("mascot", 0)), 0, 2)
         outline = 0xFF101A46
         deep = 0xFF18265F if mascot in (0, 2) else 0xFF173C36
         visor = 0xFF17245D
@@ -801,6 +801,18 @@ class CodexPetPlugin(BasePlugin):
             for yy in range(y1, y2+1):
                 for xx in range(x1, x2+1):
                     px(xx, yy, color)
+
+        def draw_shape(shape, fill):
+            edge = set()
+            for xx, yy in shape:
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        if (xx + dx, yy + dy) not in shape:
+                            edge.add((xx + dx, yy + dy))
+            for xx, yy in edge:
+                px(xx, yy, outline)
+            for xx, yy in shape:
+                px(xx, yy, fill)
 
         # Third mascot: compact blue terminal robot based on the supplied reference.
         # It is drawn at the same 36x28 pixel grid as the original mascots.
@@ -873,152 +885,131 @@ class CodexPetPlugin(BasePlugin):
                 px(11,14,0xFFFF91A8); px(24,14,0xFFFF91A8)
             return bmp
 
-        # Crab mascot: a clearly separate wide shell, eye stalks, claws and six legs.
-        if mascot == 1:
-            shell = set()
+        # Codex Cat: pointed ears, whiskers, paws, and a curved tail.
+        if mascot == 0:
             rows = {
-                7:(12,23), 8:(9,26), 9:(7,28), 10:(6,29),
-                11:(5,30), 12:(5,30), 13:(6,29), 14:(7,28),
-                15:(9,26), 16:(12,23), 17:(14,21),
+                2: ((14,16),(19,21)), 3: ((13,16),(19,22)), 4: ((11,24),),
+                5: ((10,25),), 6: ((9,26),), 7: ((9,26),), 8: ((9,26),),
+                9: ((9,26),), 10: ((9,26),), 11: ((9,26),), 12: ((9,26),),
+                13: ((10,25),), 14: ((11,24),), 15: ((12,23),),
+                16: ((8,11),(13,22),(24,27)), 17: ((7,11),(11,24),(24,28)),
+                18: ((8,10),(10,25),(25,29)), 19: ((10,25),(28,31)),
+                20: ((11,24),(29,32)), 21: ((12,23),(29,32)),
+                22: ((12,15),(20,23),(28,31)), 23: ((13,15),(20,22),(27,29)),
+                24: ((14,15),(20,21)),
             }
-            for yy,(ll,rr) in rows.items():
-                for xx in range(ll,rr+1): shell.add((xx,yy))
-            # Side claws and six separate legs.
-            for yy,ll,rr in ((10,3,6),(11,2,6),(12,2,5),(13,3,6),
-                             (10,29,32),(11,29,33),(12,30,33),(13,29,32),
-                             (18,9,11),(19,8,11),(20,9,11),
-                             (18,14,16),(19,14,16),(20,14,16),
-                             (18,21,23),(19,21,23),(20,21,23),
-                             (18,26,28),(19,26,29),(20,27,29)):
-                for xx in range(ll,rr+1): shell.add((xx,yy))
-            # Eye stalks.
-            for xx in (12,23):
-                for yy in (4,5,6): shell.add((xx,yy))
-            edge=set()
-            for xx,yy in shell:
-                for dx in (-1,0,1):
-                    for dy in (-1,0,1):
-                        if (xx+dx,yy+dy) not in shell: edge.add((xx+dx,yy+dy))
-            for xx,yy in edge: px(xx,yy,outline)
-            for xx,yy in shell: px(xx,yy,mid)
-            # Shell gradient and segmented armor.
-            for yy,(ll,rr) in rows.items():
-                for xx in range(ll,rr+1):
-                    if yy >= 14: px(xx,yy,shade)
-                    elif (xx+yy)%5 == 0: px(xx,yy,light)
-            for xx,yy in ((10,8),(11,7),(12,7),(13,8),(24,8),(25,9),
-                          (8,11),(9,10),(27,11),(28,12),(15,15),(20,15)):
-                px(xx,yy,shine)
-            # Face with two eye stalk tips and a friendly mouth.
-            rect(10,9,25,14,deep)
-            rect(11,10,24,13,visor)
-            for xx in (13,22):
-                if eyes in ("blink","sleep"):
-                    rect(xx,11,xx+1,11,accent)
+            body = set()
+            for yy, spans in rows.items():
+                for ll, rr in spans:
+                    for xx in range(ll, rr + 1):
+                        body.add((xx, yy))
+            draw_shape(body, mid)
+            for yy, (ll, rr) in ((5,(10,25)),(6,(9,26)),(7,(9,26)),
+                                  (8,(9,26)),(9,(9,26)),(10,(9,26)),
+                                  (11,(9,26)),(12,(9,26)),(13,(10,25))):
+                for xx in range(ll, rr + 1):
+                    if yy >= 11:
+                        px(xx, yy, shade)
+                    elif (xx + yy) % 5 == 0:
+                        px(xx, yy, light)
+            # Pink inner ears and cheek highlights make the cat silhouette readable.
+            for xx, yy in ((14,3),(15,4),(20,4),(21,3),(11,8),(24,8),(12,7),(23,7)):
+                px(xx, yy, 0xFFFF91A8 if yy < 5 else shine)
+            for cx in (13 + look, 21 + look):
+                if eyes in ("blink", "sleep"):
+                    rect(cx, 10, cx + 1, 10, deep)
                 elif eyes == "happy":
-                    px(xx,10,accent); px(xx+1,11,accent); px(xx+2,10,accent)
+                    px(cx, 9, deep); px(cx + 1, 10, deep); px(cx + 2, 9, deep)
                 elif eyes == "surprised":
-                    rect(xx,10,xx+1,12,white)
+                    rect(cx, 9, cx + 1, 11, white)
+                elif eyes in ("angry", "dizzy"):
+                    px(cx, 9, accent); px(cx + 1, 10, accent); px(cx + 2, 9, accent)
                 else:
-                    rect(xx,10,xx+1,12,white); px(xx,11,accent)
-            rect(17,12,19,12,accent)
-            if mouth == "open": rect(17,12,19,13,accent)
-            # Claws open/close and legs alternate while walking.
-            if arms in ("up","wave1"):
-                rect(2,8,5,9,accent); rect(30,8,33,9,accent)
-            elif arms == "wave2":
-                px(2,9,accent); px(33,9,accent)
+                    rect(cx, 9, cx + 1, 11, white)
+                    px(cx, 10, accent)
+            # Nose, mouth, whiskers, and the small Codex chest badge.
+            px(17, 12, 0xFFFF91A8); px(18, 12, 0xFFFF91A8)
+            px(16, 13, deep); px(19, 13, deep)
+            if mouth == "open":
+                rect(17, 13, 18, 14, deep)
+            for xx in (8, 9, 10, 25, 26, 27):
+                px(xx, 11, shine); px(xx, 13, shine)
+            rect(15, 18, 20, 20, deep)
+            px(16, 18, accent); px(17, 19, accent); px(16, 20, accent)
+            px(18, 19, white); px(19, 19, white)
+            if arms in ("up", "wave1", "wave2"):
+                side = 8 if arms in ("up", "wave1") else 27
+                px(side, 16, accent); px(side - 1, 15, light)
             if legs == "walk1":
-                px(9,20,outline); px(27,19,outline)
+                px(14, 24, outline); px(21, 23, outline)
             elif legs == "walk2":
-                px(9,19,outline); px(27,20,outline)
+                px(14, 23, outline); px(21, 24, outline)
             elif legs == "dangle":
-                px(10,21,shade); px(27,21,shade)
+                px(14, 25, shade); px(21, 25, shade)
             if blush:
-                px(11,14,0xFFFF91A8); px(24,14,0xFFFF91A8)
+                px(11, 12, 0xFFFF91A8); px(24, 12, 0xFFFF91A8)
             return bmp
 
-        # Rounded hood silhouette, separate torso, arms and short boots.
-        if mascot == 0:
-            head = {4:(12,23),5:(9,26),6:(7,28),7:(6,29),8:(5,30),9:(4,31),
-                    10:(4,31),11:(4,31),12:(4,31),13:(5,30),14:(6,29),15:(8,27)}
-        else:
-            head = {5:(12,23),6:(9,26),7:(7,28),8:(6,29),9:(5,30),
-                    10:(5,30),11:(5,30),12:(5,30),13:(6,29),14:(7,28),15:(9,26)}
-        body = set()
-        for y,(l,r) in head.items():
-            for x in range(l,r+1): body.add((x,y))
-        # Neck and compact body.
-        for y,(l,r) in {16:(14,21),17:(12,23),18:(11,24),19:(11,24),20:(12,23),21:(13,22)}.items():
-            for x in range(l,r+1): body.add((x,y))
-        # Arms and feet are attached to the silhouette.
-        for y,l,r in ((17,8,10),(18,7,10),(19,7,10),(20,8,10),
-                       (17,25,27),(18,25,28),(19,25,28),(20,25,27),
-                       (22,13,16),(23,13,16),(24,14,16),
-                       (22,20,23),(23,20,23),(24,21,23)):
-            for x in range(l,r+1): body.add((x,y))
-        # Add a one-pixel dark outline around every opaque pixel.
-        edge=set()
-        for x,y in body:
-            for dx in (-1,0,1):
-                for dy in (-1,0,1):
-                    if (x+dx,y+dy) not in body: edge.add((x+dx,y+dy))
-        for x,y in edge: px(x,y,outline)
-        for x,y in body: px(x,y,mid)
+        # Codex Ghost: a floating taper with a scalloped hem and raised arms.
+        if mascot == 1:
+            rows = {
+                3: ((15,20),), 4: ((13,22),), 5: ((11,24),), 6: ((10,25),),
+                7: ((9,26),), 8: ((9,26),), 9: ((9,26),), 10: ((9,26),),
+                11: ((9,26),), 12: ((4,8),(9,26),(27,31)),
+                13: ((4,8),(9,26),(27,31)), 14: ((5,9),(9,26),(26,30)),
+                15: ((7,10),(10,25),(25,28)), 16: ((10,25),),
+                17: ((11,24),), 18: ((10,25),),
+                19: ((9,14),(17,21),(24,27)),
+                20: ((8,13),(16,20),(23,28)),
+                21: ((9,14),(17,22),(24,27)), 22: ((11,15),(19,24)),
+            }
+            body = set()
+            for yy, spans in rows.items():
+                for ll, rr in spans:
+                    for xx in range(ll, rr + 1):
+                        body.add((xx, yy))
+            ghost_body = mix_color(mid, 0xFFE9FFFD, 0.42)
+            ghost_shade = mix_color(shade, 0xFFE9FFFD, 0.32)
+            draw_shape(body, ghost_body)
+            for yy, (ll, rr) in ((5,(11,24)),(6,(10,25)),(7,(9,26)),
+                                  (8,(9,26)),(9,(9,26)),(10,(9,26)),
+                                  (11,(9,26)),(12,(9,26)),(13,(9,26)),
+                                  (14,(9,26)),(15,(10,25)),(16,(10,25)),
+                                  (17,(11,24)),(18,(10,25))):
+                for xx in range(ll, rr + 1):
+                    if yy >= 14:
+                        px(xx, yy, ghost_shade)
+                    elif (xx + yy) % 4 == 0:
+                        px(xx, yy, shine)
+            # Dark floating eyes and a tiny mouth contrast with the pale body.
+            for cx in (13, 21):
+                if eyes in ("blink", "sleep"):
+                    rect(cx, 10, cx + 2, 10, deep)
+                elif eyes == "happy":
+                    px(cx, 9, deep); px(cx + 1, 10, deep); px(cx + 2, 9, deep)
+                elif eyes == "surprised":
+                    rect(cx, 9, cx + 1, 11, white)
+                elif eyes in ("angry", "dizzy"):
+                    px(cx, 9, accent); px(cx + 1, 10, accent); px(cx + 2, 9, accent)
+                else:
+                    rect(cx, 9, cx + 1, 11, deep)
+                    px(cx, 10, white)
+            px(17, 13, deep); px(18, 13, deep)
+            if mouth == "open":
+                rect(17, 13, 18, 15, accent)
+            if blush:
+                px(11, 12, 0xFFFF91A8); px(24, 12, 0xFFFF91A8)
+            if arms in ("up", "wave1", "wave2"):
+                side = 5 if arms in ("up", "wave1") else 30
+                px(side, 12, accent); px(side, 13, light)
+            if legs == "walk1":
+                px(12, 21, shine); px(23, 20, shine)
+            elif legs == "walk2":
+                px(12, 20, shine); px(23, 21, shine)
+            elif legs == "dangle":
+                px(13, 22, ghost_shade); px(22, 22, ghost_shade)
+            return bmp
 
-        # Soft pixel shading on the hood and darker lower edge.
-        for y,(l,r) in head.items():
-            for x in range(l,r+1):
-                if y >= 13: px(x,y,shade)
-                elif (x+y)%5 == 0: px(x,y,light)
-        for x,y in ((11,5),(12,4),(13,4),(14,4),(15,5),(16,5),(22,5),(23,6),(24,7),
-                    (7,9),(8,8),(9,7),(27,8),(28,9)):
-            px(x,y,shine)
-        # Face is a dark recessed glass panel, not a floating pixel cluster.
-        rect(10,8,25,14,deep)
-        rect(11,9,24,13,visor)
-        px(11,9,light); px(12,9,light); px(23,9,light); px(24,9,light)
-        # Friendly luminous eyes with several pixels each.
-        for cx in (14+look,21+look):
-            if eyes in ("blink","sleep"):
-                rect(cx,11,cx+1,11,accent)
-            elif eyes == "happy":
-                px(cx,10,white); px(cx+1,11,white); px(cx+2,10,white)
-            elif eyes == "surprised":
-                rect(cx,10,cx+1,12,white)
-            elif eyes == "angry":
-                px(cx,10,accent); px(cx+1,11,accent)
-            elif eyes == "dizzy":
-                px(cx,10,accent); px(cx+1,11,accent); px(cx+2,10,accent)
-            else:
-                rect(cx,10,cx+1,12,white)
-                px(cx,11,accent)
-        # Small terminal-style mouth.
-        px(17,12,white); px(18,12,white)
-        if mouth == "open":
-            px(17,13,accent); px(18,13,accent)
-        # Chest display with a tiny >_ terminal glyph.
-        rect(15,18,20,20,deep)
-        px(16,18,accent); px(17,19,accent); px(16,20,accent)
-        px(18,19,white); px(19,19,white)
-        # Side ear/hood accents and boot highlights.
-        for x,y in ((6,11),(7,12),(29,11),(28,12)):
-            px(x,y,accent)
-        for x in (14,21):
-            px(x,23,light)
-        # Simple animated arm gestures and walking feet.
-        if arms in ("up","wave1","wave2"):
-            side = 7 if arms in ("up","wave1") else 28
-            px(side,16,accent); px(side-1,15,light)
-        if legs == "walk1":
-            px(14,24,outline); px(22,23,outline)
-        elif legs == "walk2":
-            px(14,23,outline); px(22,24,outline)
-        elif legs == "dangle":
-            px(14,25,shade); px(22,25,shade)
-        if blush:
-            for x in (11,24):
-                px(x,14,0xFFFF91A8); px(x+1,14,0xFFFF91A8)
         return bmp
 
     def _particle_bitmap(self, kind):
@@ -2130,7 +2121,10 @@ class CodexPetPlugin(BasePlugin):
             return
         self._next_msg_react = now + (3.0 if mood else 6.0)
         self._wake_for_event(now)
-        if mood == "love":
+        if mood == "old_god":
+            self._set_expr("surprised", 1.0)
+            self._say("old_god")
+        elif mood == "love":
             self._set_expr("happy", 2.2)
             for _ in range(3):
                 self._spawn_particle("heart")
@@ -2738,4 +2732,4 @@ class CodexPetPlugin(BasePlugin):
             except ValueError:
                 pass
             self._restore_item(item)
-# v1.10.2: dedicated silhouette renderer for the Crab mascot.
+# v1.10.3: distinct Codex Cat, Codex Ghost, and Codex Robot silhouettes.

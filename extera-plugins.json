@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "name": "Codex Pet",
-  "description": "Пиксельный питомец Codex: Облачко, Краб и робот Codex с анимациями.",
+  "description": "Пиксельный питомец Codex: кот, призрак и робот с анимациями.",
   "author": "@Kevin_Tinkoffm",
   "homepage": "https://github.com/kevinmoskovsky-oss/codex-pets-",
   "plugins": [
     {
       "id": "codex_pet",
       "name": "Codex Pet",
-      "description": "Пиксельный питомец Codex: три персонажа, реакции, анимации и настройки.",
+      "description": "Пиксельный питомец Codex: кот, призрак и робот, реакции, анимации и настройки.",
       "author": "@Kevin_Tinkoffm",
-      "version": "1.10.2",
+      "version": "1.10.3",
       "icon": "msg_code",
       "app_version": ">=12.5.1",
       "sdk_version": ">=1.4.4.3",
@@ -19,10 +19,10 @@
         "fun"
       ],
       "file": "plugins/codex_pet/codex_pet.plugin",
-      "sha256": "739865c7fc0bb7c000447ce68ae56ff86edce4ad318bd3bc1d09c888e752f701",
-      "size": 105647,
-      "updated_at": "2026-12-24T13:00:00Z"
+      "sha256": "c0a67e0c96a819b17e630083d50aa41d872d5f0a9be4e8faa925cd3976df36c1",
+      "size": 105733,
+      "updated_at": "2026-12-24T17:31:43Z"
     }
   ],
-  "version": "1.10.2"
+  "version": "1.10.3"
 }

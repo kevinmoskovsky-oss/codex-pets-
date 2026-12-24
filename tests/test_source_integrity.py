@@ -43,11 +43,15 @@ class SourceIntegrityTests(unittest.TestCase):
         index_path = ROOT / "extera-plugins.json"
         index = json.loads(index_path.read_text(encoding="utf-8"))
         entry = next(item for item in index["plugins"] if item["id"] == "codex_pet")
+        self.assertEqual(index["version"], entry["version"])
         plugin_path = ROOT / entry["file"]
         payload = plugin_path.read_bytes()
         plugin_text = payload.decode("utf-8")
-        self.assertEqual(entry["size"], len(payload))
-        self.assertEqual(entry["sha256"], hashlib.sha256(payload).hexdigest())
+        canonical_payload = payload.replace(b"\r\n", b"\n")
+        canonical_source = SOURCE.read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(canonical_payload, canonical_source)
+        self.assertEqual(entry["size"], len(canonical_payload))
+        self.assertEqual(entry["sha256"], hashlib.sha256(canonical_payload).hexdigest())
         self.assertIn(f'__version__ = "{entry["version"]}"', plugin_text)
 
     def test_source_parses(self):
@@ -81,9 +85,16 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertIn("self._pet = None", ast.unparse(self.method("_detach_views")))
 
     def test_three_mascot_variants_are_present(self):
-        self.assertIn('items=["Облачко", "Краб", "Робот Codex"]', self.source)
+        self.assertIn('items=["Кот Codex", "Призрак Codex", "Робот Codex"]', self.source)
+        self.assertIn("# Codex Cat:", self.source)
+        self.assertIn("# Codex Ghost:", self.source)
         self.assertIn("if mascot == 2:", self.source)
         self.assertIn("_rebuild_sprites", self.source)
+
+    def test_old_god_keyword_has_a_dedicated_reaction(self):
+        reaction = ast.unparse(self.method("_react_incoming"))
+        self.assertIn('if mood == "old_god":', reaction)
+        self.assertIn('self._say("old_god")', reaction)
 
     def test_bounds_cache_checks_dimensions_and_is_invalidated(self):
         self.assertGreaterEqual(self.source.count("self._bounds_cache = None"), 3)

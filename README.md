@@ -12,6 +12,10 @@ For exteraGram, enable the plugin engine in **Preferences → Plugins**, enable 
 
 Before calling this ready for use, test enabling/disabling, chat switching, settings, movement, touch interactions, background/foreground transitions, and cleanup after unload.
 
+## Updating the downloadable plugin
+
+`codex_pet.py` is the authoritative source. After changing it, run `python tools/update_catalog.py` to copy it to `plugins/codex_pet/codex_pet.plugin` and refresh the version, size, SHA-256, and timestamp in `extera-plugins.json`. Commit those files together. The static checks reject a source/package mismatch or stale catalog metadata.
+
 ## Credits and attribution
 
 Project branding, maintenance, and publication: **@Kevin_Tinkoffm**.
