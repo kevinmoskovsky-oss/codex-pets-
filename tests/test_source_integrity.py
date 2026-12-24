@@ -67,9 +67,9 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertTrue({"_restore_all", "_remove_poops", "_remove_view"}.issubset(calls))
         self.assertIn("self._pet = None", ast.unparse(self.method("_detach_views")))
 
-    def test_both_mascot_variants_are_present(self):
-        self.assertIn('"Codex Cat"', self.source)
-        self.assertIn('"Codex Ghost"', self.source)
+    def test_three_mascot_variants_are_present(self):
+        self.assertIn('items=["Облачко", "Краб", "Робот Codex"]', self.source)
+        self.assertIn("if mascot == 2:", self.source)
         self.assertIn("_rebuild_sprites", self.source)
 
     def test_bounds_cache_checks_dimensions_and_is_invalidated(self):
@@ -90,14 +90,15 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertIn("_remove_flying", calls)
         self.assertIn("copy = None", ast.unparse(self.method("_spit_one")))
 
-    def test_redesigned_mascots_have_opaque_outline_and_distinct_accents(self):
+    def test_robot_mascot_has_outline_terminal_and_animations(self):
         method = ast.unparse(self.method("_render_frame"))
-        self.assertIn("outline = 4279702310", method)
-        self.assertIn("accent = 4283819728", method)
-        self.assertIn("4294955366", method)
-        self.assertIn("rect_cell(x, y, body_color)", method)
-        self.assertIn("GRID_W = 22", self.source)
-        self.assertIn("GRID_H = 20", self.source)
+        self.assertIn("outline = 4279243334", method)
+        self.assertIn("if mascot == 2", method)
+        self.assertIn("eyes in ('blink', 'sleep')", method)
+        self.assertIn("legs == 'walk1'", method)
+        self.assertIn("rect(10, 8, 25, 15, deep)", method)
+        self.assertIn("GRID_W = 36", self.source)
+        self.assertIn("GRID_H = 28", self.source)
 
     def test_pure_color_and_clamp_helpers(self):
         names = {"as_java_color", "mix_color", "clamp"}
