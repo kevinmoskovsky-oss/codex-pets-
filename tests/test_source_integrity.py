@@ -3,6 +3,8 @@
 These tests do not import Android/Telegram classes and are not device-runtime tests.
 """
 import ast
+import hashlib
+import json
 import unittest
 from pathlib import Path
 
@@ -36,6 +38,17 @@ class SourceIntegrityTests(unittest.TestCase):
                 elif isinstance(child.func, ast.Name):
                     result.add(child.func.id)
         return result
+
+    def test_catalog_json_and_download_metadata_match_plugin(self):
+        index_path = ROOT / "extera-plugins.json"
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        entry = next(item for item in index["plugins"] if item["id"] == "codex_pet")
+        plugin_path = ROOT / entry["file"]
+        payload = plugin_path.read_bytes()
+        plugin_text = payload.decode("utf-8")
+        self.assertEqual(entry["size"], len(payload))
+        self.assertEqual(entry["sha256"], hashlib.sha256(payload).hexdigest())
+        self.assertIn(f'__version__ = "{entry["version"]}"', plugin_text)
 
     def test_source_parses(self):
         self.assertIsInstance(self.tree, ast.Module)
