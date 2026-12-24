@@ -2738,3 +2738,4 @@ class CodexPetPlugin(BasePlugin):
             except ValueError:
                 pass
             self._restore_item(item)
+# v1.10.2: dedicated silhouette renderer for the Crab mascot.
