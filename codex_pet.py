@@ -43,7 +43,7 @@ __description__ = (
     "стоит на пузырях сообщений и поле ввода, а если подбросить к статус-бару — повиснет на руках."
 )
 __author__ = "@Kevin_Tinkoffm"
-__version__ = "1.9.0"
+__version__ = "1.10.0"
 __icon__ = "msg_code"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -1222,6 +1222,10 @@ class CodexPetPlugin(BasePlugin):
                 return
             self._next_eat = now + 10.0
         roll = random.random()
+        # Rare idle easter egg: the mascot may say this on its own.
+        if roll < 0.025:
+            self._say("old_god")
+            return
         if not self._cfg.get("wander", True):
             if roll < 0.5:
                 self._look = random.choice((-1, 0, 1))
