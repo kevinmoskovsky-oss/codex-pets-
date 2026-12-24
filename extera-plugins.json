@@ -19,10 +19,10 @@
         "fun"
       ],
       "file": "plugins/codex_pet/codex_pet.plugin",
-      "sha256": "258851e9ac73fa645df7b1aee75901811b8e9bda7c4612f6b22aa07f48c104f2",
-      "size": 102559,
+      "sha256": "6822ee21bbf6f532e2632338a9aaafed0db14d573294a4bcb33feecd578db268",
+      "size": 105584,
       "updated_at": "2026-12-24T12:37:00Z"
     }
   ],
   "version": "1.10.1"
-}
+}\n
