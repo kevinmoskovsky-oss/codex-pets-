@@ -783,14 +783,14 @@ class CodexPetPlugin(BasePlugin):
         paint.setAntiAlias(False)
         mascot = int(self._cfg.get("mascot", 0))
         outline = 0xFF101A46
-        deep = 0xFF18265F if mascot == 0 else 0xFF173C36
+        deep = 0xFF18265F if mascot in (0, 2) else 0xFF173C36
         visor = 0xFF17245D
         white = 0xFFF4F7FF
-        accent = 0xFF8FFCF4 if mascot == 0 else 0xFFFFD166
-        shade = 0xFF3159CF if mascot == 0 else 0xFF087C69
+        accent = 0xFF8FFCF4 if mascot in (0, 2) else 0xFFFFD166
+        shade = 0xFF3159CF if mascot in (0, 2) else 0xFF087C69
         mid = body_color
-        light = 0xFF91B7FF if mascot == 0 else 0xFF65DCC0
-        shine = 0xFFDCEBFF if mascot == 0 else 0xFFB7FFE9
+        light = 0xFF91B7FF if mascot in (0, 2) else 0xFF65DCC0
+        shine = 0xFFDCEBFF if mascot in (0, 2) else 0xFFB7FFE9
 
         def px(x, y, color):
             if 0 <= x < GRID_W and 0 <= y < GRID_H:
