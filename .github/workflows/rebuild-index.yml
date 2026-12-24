@@ -1,0 +1,42 @@
+name: Rebuild plugin index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**/*.plugin"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Rebuild index checksums
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path(".")
+          index_path = root / "extera-plugins.json"
+          index = json.loads(index_path.read_text(encoding="utf-8"))
+          for entry in index.get("plugins", []):
+              path = root / entry["file"]
+              data = path.read_bytes()
+              entry["sha256"] = hashlib.sha256(data).hexdigest()
+              entry["size"] = len(data)
+          index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+      - name: Commit corrected index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extera-plugins.json
+          git diff --cached --quiet || git commit -m "chore: rebuild plugin index checksums"
+          git push
