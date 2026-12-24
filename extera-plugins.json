@@ -19,9 +19,9 @@
         "fun"
       ],
       "file": "plugins/codex_pet/codex_pet.plugin",
-      "sha256": "7cd3d25c8a56a3834bb5b80e6d2a560e8a635e174d2608256b2a9e481bd99dda",
+      "sha256": "258851e9ac73fa645df7b1aee75901811b8e9bda7c4612f6b22aa07f48c104f2",
       "size": 102559,
-      "updated_at": "2026-12-24T12:30:00Z"
+      "updated_at": "2026-12-24T12:37:00Z"
     }
   ],
   "version": "1.10.1"
