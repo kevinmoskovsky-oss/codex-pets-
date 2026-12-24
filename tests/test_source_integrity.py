@@ -92,7 +92,7 @@ class SourceIntegrityTests(unittest.TestCase):
 
     def test_robot_mascot_has_outline_terminal_and_animations(self):
         method = ast.unparse(self.method("_render_frame"))
-        self.assertIn("outline = 4279243334", method)
+        self.assertIn("outline = 4279245382", method)
         self.assertIn("if mascot == 2", method)
         self.assertIn("eyes in ('blink', 'sleep')", method)
         self.assertIn("legs == 'walk1'", method)
