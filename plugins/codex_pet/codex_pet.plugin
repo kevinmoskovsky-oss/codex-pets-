@@ -43,7 +43,7 @@ __description__ = (
     "стоит на пузырях сообщений и поле ввода, а если подбросить к статус-бару — повиснет на руках."
 )
 __author__ = "@Kevin_Tinkoffm"
-__version__ = "1.10.0"
+__version__ = "1.10.1"
 __icon__ = "msg_code"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -409,7 +409,7 @@ class CodexPetPlugin(BasePlugin):
                 key="mascot",
                 text="Маскот",
                 default=0,
-                items=["Облачко", "Краб"],
+                items=["Облачко", "Краб", "Робот Codex"],
                 icon="msg_code",
                 on_change=lambda v: self._on_cfg_change("mascot", v),
             ),
@@ -801,6 +801,77 @@ class CodexPetPlugin(BasePlugin):
             for yy in range(y1, y2+1):
                 for xx in range(x1, x2+1):
                     px(xx, yy, color)
+
+        # Third mascot: compact blue terminal robot based on the supplied reference.
+        # It is drawn at the same 36x28 pixel grid as the original mascots.
+        if mascot == 2:
+            head = {
+                2:(15,20), 3:(11,24), 4:(9,26), 5:(7,28), 6:(6,29),
+                7:(5,30), 8:(4,31), 9:(3,32), 10:(3,32), 11:(3,32),
+                12:(3,32), 13:(4,31), 14:(5,30), 15:(7,28), 16:(11,24),
+            }
+            shell = set()
+            for yy,(ll,rr) in head.items():
+                for xx in range(ll,rr+1): shell.add((xx,yy))
+            for yy,ll,rr in (
+                (17,13,22),(18,11,24),(19,10,25),(20,10,25),
+                (21,11,24),(22,12,23),(23,13,22),
+                (18,7,10),(19,6,10),(20,6,10),(21,7,10),
+                (18,25,28),(19,25,29),(20,25,29),(21,25,28),
+                (24,13,16),(25,12,16),(26,13,16),
+                (24,20,23),(25,20,24),(26,20,23),
+            ):
+                for xx in range(ll,rr+1): shell.add((xx,yy))
+            edge=set()
+            for xx,yy in shell:
+                for dx in (-1,0,1):
+                    for dy in (-1,0,1):
+                        if (xx+dx,yy+dy) not in shell: edge.add((xx+dx,yy+dy))
+            for xx,yy in edge: px(xx,yy,outline)
+            for xx,yy in shell: px(xx,yy,mid)
+            # Rounded blue hood shading and highlights.
+            for yy,(ll,rr) in head.items():
+                for xx in range(ll,rr+1):
+                    if yy >= 12: px(xx,yy,shade)
+                    elif (xx+yy)%4 == 0: px(xx,yy,light)
+            for xx,yy in ((12,4),(13,3),(14,3),(15,2),(16,3),(21,3),(22,4),
+                          (8,8),(9,7),(10,6),(26,7),(27,8),(28,9),
+                          (12,15),(13,16),(22,16),(23,15)):
+                px(xx,yy,shine)
+            # Dark terminal display.
+            rect(10,8,25,15,deep)
+            rect(11,9,24,14,visor)
+            for xx,yy in ((12,9),(13,9),(23,9),(24,9)):
+                px(xx,yy,0xFF293D86)
+            # Animated terminal prompt: eyes change with the shared expression state.
+            if eyes in ("blink","sleep"):
+                rect(14,11,17,11,accent)
+            elif eyes == "happy":
+                px(14,10,accent); px(15,11,accent); px(16,12,accent); px(17,11,accent)
+            elif eyes == "surprised":
+                rect(14,10,15,12,white)
+            else:
+                px(14,10,accent); px(15,11,accent); px(16,12,accent); px(17,11,accent)
+            rect(20,13,24,13,accent)
+            if mouth == "open":
+                rect(20,12,24,14,accent)
+            # Chest terminal and small luminous details.
+            rect(15,19,20,21,shade)
+            px(15,19,accent); px(16,20,accent); px(15,21,accent)
+            rect(18,20,20,20,white)
+            # Arm gestures and alternating walking pixels.
+            if arms in ("up","wave1","wave2"):
+                side = 7 if arms in ("up","wave1") else 28
+                px(side,17,accent); px(side-1,16,light)
+            if legs == "walk1":
+                px(14,26,outline); px(22,25,outline)
+            elif legs == "walk2":
+                px(14,25,outline); px(22,26,outline)
+            elif legs == "dangle":
+                px(14,27,shade); px(22,27,shade)
+            if blush:
+                px(11,14,0xFFFF91A8); px(24,14,0xFFFF91A8)
+            return bmp
 
         # Rounded hood silhouette, separate torso, arms and short boots.
         if mascot == 0:
@@ -2602,4 +2673,3 @@ class CodexPetPlugin(BasePlugin):
             except ValueError:
                 pass
             self._restore_item(item)
-# Rebuild catalog checksum metadata.
